@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text"],
+  "properties": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 100000, "description": "待检查的小说正文，仅本地扫描"},
+    "profile": {"type": "object", "additionalProperties": false, "description": "作者的标点偏好，未提供时为中文弯引号、破折号提示", "properties": {
+      "quoteStyle": {"type": "string", "enum": ["curly", "corner", "preserve"]},
+      "dashPolicy": {"type": "string", "enum": ["allow", "warn", "forbid"]}
+    }}
+  }
+}

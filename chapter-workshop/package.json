@@ -1,0 +1,14 @@
+{
+  "name": "chapter-workshop-aicode",
+  "version": "1.1.0",
+  "private": true,
+  "description": "拾章小说工坊 AiCode 插件，Lianghuan 独立维护",
+  "homepage": "https://github.com/lianghuan2191-hub/-",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check src/main.cjs && node --check src/core.cjs && node --check src/pages/workshop.js"
+  },
+  "engines": {"node": ">=18"},
+  "license": "MIT"
+}

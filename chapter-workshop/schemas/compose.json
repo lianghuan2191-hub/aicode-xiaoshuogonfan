@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mode": {"type": "string", "enum": ["idea", "outline", "chapterPlan", "draft", "continue", "review", "seal", "revise", "diagnose"], "default": "draft"},
+    "task": {"type": "string", "maxLength": 10000, "description": "本次写作目标或修订要求，与text至少提供一项"},
+    "text": {"type": "string", "maxLength": 100000, "description": "前文或原稿；续写、修订、诊断模式必填"},
+    "strength": {"type": "string", "enum": ["light", "medium", "deep"], "default": "light"},
+    "targetWords": {"type": "integer", "minimum": 100, "maximum": 10000, "default": 2000, "description": "正文目标中文字符数，不含空白"},
+    "chapterContract": {"type": "object", "additionalProperties": false, "properties": {"chapter": {"type": "string", "maxLength": 100}, "purpose": {"type": "string", "maxLength": 2000}, "fixedEvents": {"type": "string", "maxLength": 4000}, "sceneBeats": {"type": "string", "maxLength": 8000}, "ending": {"type": "string", "maxLength": 2000}, "keep": {"type": "string", "maxLength": 4000}, "avoid": {"type": "string", "maxLength": 4000}, "status": {"type": "string", "enum": ["planned", "approved"]}}},
+    "chapter": {"type": "string", "maxLength": 100},
+    "profile": {"type": "object", "additionalProperties": false, "properties": {
+      "version": {"type": "integer", "const": 1},
+      "title": {"type": "string", "maxLength": 20000},
+      "genre": {"type": "string", "maxLength": 20000},
+      "pov": {"type": "string", "maxLength": 20000},
+      "style": {"type": "string", "maxLength": 20000},
+      "characters": {"type": "string", "maxLength": 20000, "description": "人物目标、口吻、关系与不能改变的设定"},
+      "outline": {"type": "string", "maxLength": 20000},
+      "continuity": {"type": "string", "maxLength": 20000, "description": "截至当前章的时间、地点、伤势、道具、已知信息与待回收伏笔"},
+      "timeline": {"type": "string", "maxLength": 20000},
+      "knowledge": {"type": "string", "maxLength": 20000},
+      "plotThreads": {"type": "string", "maxLength": 20000},
+      "worldRules": {"type": "string", "maxLength": 20000},
+      "chapter": {"type": "string", "maxLength": 100},
+      "chapterPurpose": {"type": "string", "maxLength": 2000},
+      "chapterFixedEvents": {"type": "string", "maxLength": 4000},
+      "chapterBeats": {"type": "string", "maxLength": 8000},
+      "chapterEnding": {"type": "string", "maxLength": 2000},
+      "chapterKeep": {"type": "string", "maxLength": 4000},
+      "chapterAvoid": {"type": "string", "maxLength": 4000},
+      "chapterStatus": {"type": "string", "enum": ["planned", "approved"], "default": "planned"},
+      "sample": {"type": "string", "maxLength": 20000, "description": "作者有权使用的风格样本，学习通用技法而非逐句复刻"},
+      "quoteStyle": {"type": "string", "enum": ["curly", "corner", "preserve"]},
+      "dashPolicy": {"type": "string", "enum": ["allow", "warn", "forbid"]}
+    }}
+  }
+}
