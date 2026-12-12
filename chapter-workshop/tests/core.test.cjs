@@ -37,6 +37,9 @@ test('review workflow gates dependent stages and invalidates downstream reports'
   assert.equal(edited.fresh,false);
   assert.equal(edited.ready,false);
   assert.notEqual(reviewHash(body),reviewHash(body+'!'));
+  const scoped=saveReviewReport({reviewLedger:[],chapter:'片段',body,scope:'她把信',stage:'structure',report:'局部结构意见'});
+  assert.equal(reviewReadiness(scoped,'片段','character',body,'她把信').ready,true);
+  assert.equal(reviewReadiness(scoped,'片段','character',body,'抽屉').ready,false);
 });
 
 test('review stage construction requires declared predecessor reports', () => {

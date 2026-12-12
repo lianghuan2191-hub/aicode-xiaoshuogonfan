@@ -72,14 +72,18 @@ function invalidateReviewStages(reports, changedStage) {
   return result;
 }
 
-function reviewReadiness(reviewLedger, chapter, stageId, body) {
+function reviewReadiness(reviewLedger, chapter, stageId, body, scope = body) {
   const stage = REVIEW_STAGES.find(item => item.id === stageId);
   if (!stage) throw new Error('审稿阶段无效');
   if (!Array.isArray(reviewLedger)) throw new Error('reviewLedger 必须是数组');
   const prior = reviewLedger.find(item => item && item.chapter === chapter);
   const fresh = Boolean(prior && prior.bodyHash === reviewHash(body));
-  const reports = fresh && prior.reports && typeof prior.reports === 'object' ? prior.reports : {};
-  return {fresh, ready:stage.dependsOn.every(id => reports[id] && typeof reports[id].text === 'string' && reports[id].text.trim()), completed:Boolean(reports[stageId]), reports};
+  const scopeHash = reviewHash(scope);
+  const savedReports = fresh && prior.reports && typeof prior.reports === 'object' ? prior.reports : {};
+  const reports = Object.fromEntries(Object.entries(savedReports).filter(([,report]) => report && report.scopeHash === scopeHash));
+  const saved = reports[stageId];
+  const completed = Boolean(saved && typeof saved.text === 'string' && saved.text.trim());
+  return {fresh, ready:stage.dependsOn.every(id => reports[id] && typeof reports[id].text === 'string' && reports[id].text.trim()), completed, reports};
 }
 
 function saveReviewReport(args) {
@@ -88,12 +92,13 @@ function saveReviewReport(args) {
   const body = text(args.body, 'body', 100000);
   const stage = choice(args.stage, REVIEW_STAGES.map(item => item.id), 'stage');
   const report = text(args.report, 'report', 12000).trim();
+  const scope = args.scope === undefined ? body : text(args.scope, 'scope', 20000);
   const ledger = args.reviewLedger === undefined ? [] : args.reviewLedger;
-  if (!chapter || !body.trim() || !report) throw new Error('章节、正文和审稿报告不能为空');
-  const readiness = reviewReadiness(ledger,chapter,stage,body);
+  if (!chapter || !body.trim() || !report || !scope.trim()) throw new Error('章节、审读片段、正文和审稿报告不能为空');
+  const readiness = reviewReadiness(ledger,chapter,stage,body,scope);
   if (!readiness.ready) throw new Error('必须先完成本阶段所需的前置审读');
   const reports = invalidateReviewStages(readiness.reports,stage);
-  reports[stage] = {text:report,savedAt:new Date().toISOString()};
+  reports[stage] = {text:report,scopeHash:reviewHash(scope),savedAt:new Date().toISOString()};
   const record = {chapter,bodyHash:reviewHash(body),reports};
   const result = [...ledger.filter(item => !item || item.chapter !== chapter),record];
   if (result.length > 200) throw new Error('审稿记录已达 200 章上限');

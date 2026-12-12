@@ -10,7 +10,7 @@
 - [guantoubaozi/novel-writing](https://github.com/guantoubaozi/novel-writing)：confirmed / inferred / author-planned 的状态区分、作者确认后再合并。
 - [dnggxiao/serial-fiction-workflow](https://github.com/dnggxiao/serial-fiction-workflow)：章节执行卡、作者确认、独立轻检。
 
-上述项目列作工作流理念来源，不是本插件依赖或官方伙伴；不包含任何上游代码、模板或项目正文。实际状态判定能力仅限本插件说明的逐字引文校验，不能据此声称具有完整连续性审计。
+上述项目列作工作流理念来源，不是本插件依赖或官方伙伴；不包含任何上游代码、模板或项目正文。拾章另行加入本地章节文件工作台和六域串行审读状态：章节写入有版本冲突保护，审读报告按当前正文快照和审读范围绑定；依赖解锁只使用作者确认保存的报告，不调用隐藏的多模型或 DAG 引擎。实际状态判定能力仅限本插件实现与说明，不等同于对方的完整连续性审计或工程能力。
 
 ## 理念参考
 

@@ -27,6 +27,7 @@
 <section id="panel-review" class="panel" hidden>
 <h2>分域审读流程</h2><p class="muted">按依赖逐项进行，当前聊天模型一次只审一个维度。阶段报告由作者审阅后手动确认保存；修改正文后，相关旧报告标为过期并需重审。</p>
 <div class="grid"><label>章节<select id="review-chapter"><option value="">先从稿件中选择章节</option></select></label><label>审读阶段<select id="review-stage"></select></label></div>
+<label>本轮审读范围（默认整章）<textarea id="review-scope" rows="5" maxlength="20000" placeholder="默认自动载入整章。需要聚焦时可替换为指定场景或片段。仅对当前范围存审读完成状态。"></textarea></label>
 <div id="review-progress" class="stats" aria-live="polite"></div><p id="review-prerequisite" class="muted"></p>
 <label>本阶段审读任务（可补充关注点）<textarea id="review-task" rows="3" maxlength="4000" placeholder="可选：说明这一轮最想检查的具体问题。"></textarea></label>
 <button data-action="review-build" class="primary">构建本阶段审读指令</button>
@@ -75,7 +76,7 @@
 <p id="project-location" class="muted"></p>
 </section>
 <section id="prompt-panel" class="panel" hidden><h2>可编辑的创作指令</h2><p class="muted">故事资料会随指令交给当前聊天模型。下面操作不自动发送，也不额外调用供应商。</p><label>指令预览<textarea id="prompt" rows="12" maxlength="30000"></textarea></label><div class="actions"><button data-action="draft" class="primary">放入当前聊天输入框</button><button data-action="new-session">新建写作会话并填入</button><button data-action="copy-prompt">复制指令</button></div></section>
-<footer><details><summary>拾章 · 使用说明</summary><p>这是 Lianghuan 持续维护的独立小说写作项目。项目源码、版本和更新记录见 <a href="https://github.com/lianghuan2191-hub/-">拾章小说工坊 GitHub 仓库</a>。</p><p>写作流程、技能、界面和检查器按本项目需求组织实现。检查器只给本地编辑线索，不能证明文字作者、作品质量或任何检测结果；章节事实与创作取舍由作者确认。</p><p>正文由当前聊天使用的模型生成，效果取决于模型、设定与材料。</p></details></footer>
+<footer><details><summary>拾章 · 使用说明</summary><p>这是 Lianghuan 持续维护的独立小说写作项目。项目源码、版本和更新记录见 <a href="https://github.com/lianghuan2191-hub/aicode-xiaoshuogonfan">拾章小说工坊 GitHub 仓库</a>。</p><p>写作流程、技能、界面和检查器按本项目需求组织实现。检查器只给本地编辑线索，不能证明文字作者、作品质量或任何检测结果；章节事实与创作取舍由作者确认。</p><p>正文由当前聊天使用的模型生成，效果取决于模型、设定与材料。</p></details></footer>
 </main>
 <script src="/__aicode/aicode.js"></script><script src="assets/core.js"></script><script src="assets/workshop.js"></script>
 </body>

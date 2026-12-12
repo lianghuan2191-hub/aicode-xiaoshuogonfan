@@ -55,6 +55,7 @@
     const stat = await host().fs.stat(dir,{contextKey:context.contextKey});
     if (!stat.exists) {renderChapters();return;}
     const listed = await host().fs.list(dir,{contextKey:context.contextKey});
+    if (listed.entries.length >= 500) throw new Error('章节目录超过单次读取上限；请先整理章节文件数量。');
     const files = listed.entries.filter(item => !item.isDir && /^chapter-[a-f0-9]{8}\.md$/.test(item.name));
     for (const file of files) {
       const raw = await readText(dir + '/' + file.name);
@@ -83,6 +84,7 @@
     const path = chapterDirectory() + '/' + core.chapterFileName(chapter);
     const stat = await host().fs.stat(path,{contextKey:context.contextKey});
     const existing = stat.exists ? await readText(path) : null;
+    if (existing !== null && !currentManuscript) throw new Error('目标路径已有文件且未载入；为避免覆盖不相关文件，已取消保存。');
     if (currentManuscript && currentManuscript.chapter === chapter && existing !== currentManuscript.raw) throw new Error('章节文件已被其他页面或编辑器修改；本次未覆盖，请重新载入再保存。');
     if (!currentManuscript && existing !== null) throw new Error('同一章名已有文件；请从章节列表载入后再编辑，避免覆盖。');
     if (currentManuscript && currentManuscript.chapter !== chapter) throw new Error('不能直接修改已载入章节的标题。请新建一章，再复制正文。');
@@ -152,7 +154,8 @@
     }
     const selectedStage = $('review-stage').value;
     const stage = core.REVIEW_STAGES.find(item => item.id === selectedStage);
-    const readiness = chapter && body.trim() && stage ? core.reviewReadiness(ledger,chapter,stage.id,body) : null;
+    const scope = $('review-scope').value.trim() || body;
+    const readiness = chapter && body.trim() && stage ? core.reviewReadiness(ledger,chapter,stage.id,body,scope) : null;
     $('review-prerequisite').textContent = !chapter ? '先选择已保存章节。' : !body.trim() ? '所选章节内容为空。' : entry && !readiness.fresh ? '章节正文与上次审读基线不同，之前的审读报告已过期。' : readiness.ready ? '前置审读已完成，可构建本阶段指令。' : stage.dependsOn.length ? '需要先保存前置阶段：' + stage.dependsOn.map(id => core.REVIEW_STAGES.find(item=>item.id===id).label).join('、') : '首阶段可开始。';
     const report = readiness && readiness.reports[stage.id];
     $('review-report').value = report && readiness.fresh ? report.text : '';
@@ -305,9 +308,10 @@
       if (!manuscript) throw new Error('请先载入稿件页的章节正文');
       if (manuscriptDirty && currentManuscript && currentManuscript.chapter===chapter) throw new Error('当前正文有未保存更改，请先保存稿件，再发起审读。');
       const stage=$('review-stage').value;
-      const readiness=core.reviewReadiness(stored.reviewLedger||[],chapter,stage,manuscript.body);
+      const scope=$('review-scope').value.trim() || manuscript.body;
+      const readiness=core.reviewReadiness(stored.reviewLedger||[],chapter,stage,manuscript.body,scope);
       if (!readiness.ready) throw new Error('先完成并保存该阶段的前置审读');
-      const prompt=core.reviewStage({chapter,text:manuscript.body,stage,chapterContract:(stored.chapterLedger||[]).find(x=>x.chapter===chapter),project:readProfile(),previousReviews:Object.fromEntries(Object.entries(readiness.reports).map(([k,v])=>[k,v.text]))});
+      const prompt=core.reviewStage({chapter,text:scope,stage,chapterContract:(stored.chapterLedger||[]).find(x=>x.chapter===chapter),project:readProfile(),previousReviews:Object.fromEntries(Object.entries(readiness.reports).map(([k,v])=>[k,v.text]))});
       $('review-prompt').value=prompt.prompt;
       $('review-status').textContent='阶段指令已生成。请放入聊天获取审读报告，再粘贴并确认保存。';
     },
@@ -316,7 +320,8 @@
     'review-save': async () => {
       const chapter=$('review-chapter').value;const stage=$('review-stage').value;const manuscript=chapterCache.get(chapter);
       if(!manuscript)throw new Error('请先载入章节正文');
-      const reviewLedger=core.saveReviewReport({reviewLedger:stored.reviewLedger||[],chapter,body:manuscript.body,stage,report:$('review-report').value});
+      const scope=$('review-scope').value.trim() || manuscript.body;
+      const reviewLedger=core.saveReviewReport({reviewLedger:stored.reviewLedger||[],chapter,body:manuscript.body,scope,stage,report:$('review-report').value});
       const snapshot=await readProjectFromDisk();if(snapshot.raw!==original)throw new Error('作品资料已被其他页面修改，请重载后再保存审读记录。');
       await writeProject({...snapshot.value,reviewLedger},snapshot.raw);renderReviewProgress();
       $('review-status').textContent='本阶段审读已保存。后续阶段按依赖解锁；章节正文变更会使本章审读记录过期。';
@@ -345,6 +350,7 @@
     renderReviewProgress();
   });
   $('review-stage').addEventListener('change', () => renderReviewProgress());
+  $('review-scope').addEventListener('input', () => { $('review-prompt').value=''; renderReviewProgress(); });
   const contractFieldIds = ['p-chapter','p-chapterPurpose','p-chapterFixedEvents','p-chapterBeats','p-chapterEnding','p-chapterKeep','p-chapterAvoid'];
   contractFieldIds.forEach(id => $(id).addEventListener('input', () => {
     $('p-chapterStatus').checked = false;
