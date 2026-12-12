@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {audit, compose, profile, chapterContract, projectPaths, selectProjectPath, validateSeal, DEFAULT_PROFILE} = require('../src/core.cjs');
+const {audit, compose, profile, chapterContract, projectPaths, selectProjectPath, chapterFileName, manuscriptPath, reviewHash, reviewReadiness, saveReviewReport, reviewStage, validateSeal, DEFAULT_PROFILE} = require('../src/core.cjs');
 
 test('project data uses the new path and falls back to legacy data without moving it', () => {
   assert.deepEqual(projectPaths('/work/book/'), {current:'/work/book/.chapter-workshop/project.json',legacy:'/work/book/.novel-humanize/project.json'});
@@ -10,6 +10,40 @@ test('project data uses the new path and falls back to legacy data without movin
   assert.equal(selectProjectPath(paths.current,paths.legacy,true,true),paths.current);
   assert.equal(selectProjectPath(paths.current,paths.legacy,false,false),paths.current);
   assert.throws(() => projectPaths('relative/book'),/绝对路径/);
+});
+
+test('chapter file paths are stable, distinct, and confined to the project chapter directory', () => {
+  const a=chapterFileName('第 1 章 · 雨夜');
+  assert.equal(a,chapterFileName('第 1 章 · 雨夜'));
+  assert.notEqual(a,chapterFileName('第 2 章 · 雨夜'));
+  assert.match(a,/^chapter-[a-f0-9]{8}[.]md$/);
+  assert.equal(manuscriptPath('/workspace/novel','第 1 章'),'/workspace/novel/.chapter-workshop/chapters/' + chapterFileName('第 1 章'));
+});
+
+test('review workflow gates dependent stages and invalidates downstream reports', () => {
+  const body='她把信放回抽屉。';
+  const first=saveReviewReport({chapter:'第 1 章',body,stage:'structure',report:'结构成立'});
+  const ready=reviewReadiness(first,'第 1 章','character',body);
+  assert.equal(ready.ready,true);
+  assert.throws(()=>saveReviewReport({chapter:'第 1 章',body,stage:'prose',report:'语言报告'}),/前置审读/);
+  const prompt=reviewStage({chapter:'第 1 章',text:body,stage:'character',previousReviews:{structure:'结构成立'}});
+  assert.match(prompt.prompt,/人物与关系/);
+  const second=saveReviewReport({reviewLedger:first,chapter:'第 1 章',body,stage:'character',report:'人物报告'});
+  const third=saveReviewReport({reviewLedger:second,chapter:'第 1 章',body,stage:'continuity',report:'连续性报告'});
+  const fourth=saveReviewReport({reviewLedger:third,chapter:'第 1 章',body,stage:'pacing',report:'节奏报告'});
+  const fifth=saveReviewReport({reviewLedger:fourth,chapter:'第 1 章',body,stage:'prose',report:'语言报告'});
+  assert.equal(reviewReadiness(fifth,'第 1 章','prose',body).completed,true);
+  const edited=reviewReadiness(fifth,'第 1 章','prose',body+'再改一行');
+  assert.equal(edited.fresh,false);
+  assert.equal(edited.ready,false);
+  assert.notEqual(reviewHash(body),reviewHash(body+'!'));
+});
+
+test('review stage construction requires declared predecessor reports', () => {
+  assert.throws(()=>reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',previousReviews:{structure:'结构报告'}}),/character/);
+  const prompt=reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',previousReviews:{structure:'结构报告',character:'人物报告'}});
+  assert.match(prompt.prompt,/连续性与正典/);
+  assert.match(prompt.prompt,/结构报告/);
 });
 
 test('profile applies defaults and rejects unsupported constraints', () => {
