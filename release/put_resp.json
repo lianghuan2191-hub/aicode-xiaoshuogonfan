@@ -1,0 +1,53 @@
+{
+  "content": {
+    "name": "index.json",
+    "path": "index.json",
+    "sha": "14a986b0b33b6c7ea19ba161ea589ebb5bd7bf41",
+    "size": 35614,
+    "url": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/contents/index.json?ref=main",
+    "html_url": "https://github.com/lianghuan2191-hub/AiCode-Plugins-Store/blob/main/index.json",
+    "git_url": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/git/blobs/14a986b0b33b6c7ea19ba161ea589ebb5bd7bf41",
+    "download_url": "https://raw.githubusercontent.com/lianghuan2191-hub/AiCode-Plugins-Store/main/index.json",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/contents/index.json?ref=main",
+      "git": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/git/blobs/14a986b0b33b6c7ea19ba161ea589ebb5bd7bf41",
+      "html": "https://github.com/lianghuan2191-hub/AiCode-Plugins-Store/blob/main/index.json"
+    }
+  },
+  "commit": {
+    "sha": "f73c15584f0e4dbe0dc9720de3409dd5c54a53cf",
+    "node_id": "C_kwDOWQ8oWtoAKGY3M2MxNTU4NGYwZTRkYmUwZGM5NzIwZGUzNDA5ZGQ1YzU0YTUzY2Y",
+    "url": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/git/commits/f73c15584f0e4dbe0dc9720de3409dd5c54a53cf",
+    "html_url": "https://github.com/lianghuan2191-hub/AiCode-Plugins-Store/commit/f73c15584f0e4dbe0dc9720de3409dd5c54a53cf",
+    "author": {
+      "name": "缱绻",
+      "email": "lianghuan2191@gmail.com",
+      "date": "2026-12-12T17:20:09Z"
+    },
+    "committer": {
+      "name": "缱绻",
+      "email": "lianghuan2191@gmail.com",
+      "date": "2026-12-12T17:20:09Z"
+    },
+    "tree": {
+      "sha": "68fda509d30cad6f23463435a1e983d5a3237373",
+      "url": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/git/trees/68fda509d30cad6f23463435a1e983d5a3237373"
+    },
+    "message": "add lianghuan2191-hub.novel-workshop 1.1.0",
+    "parents": [
+      {
+        "sha": "5ca39807a756bac7958a928a89fa9348b9f3bf45",
+        "url": "https://api.github.com/repos/lianghuan2191-hub/AiCode-Plugins-Store/git/commits/5ca39807a756bac7958a928a89fa9348b9f3bf45",
+        "html_url": "https://github.com/lianghuan2191-hub/AiCode-Plugins-Store/commit/5ca39807a756bac7958a928a89fa9348b9f3bf45"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  }
+}

@@ -7,16 +7,27 @@
 </head>
 <body>
 <main>
-<header><div class="eyebrow">CHAPTER WORKSHOP · 写作工作台</div><h1>拾章小说工坊</h1><p>从故事方向到章节定稿，让每个决定都回到作者手里。</p><div class="badges"><span>设定连续性</span><span>分层修订</span><span>离线文字检查</span></div></header>
+<header class="app-header">
+<div class="brand-lockup"><div class="brand-mark" aria-hidden="true">拾</div><div class="brand-copy"><div class="eyebrow">CHAPTER WORKSHOP <span>·</span> 写作工作台</div><h1>拾章小说工坊</h1></div></div>
+<p class="brand-description">从故事方向到章节定稿，让每个决定都回到作者手里。</p>
+<div class="badges"><span>设定连续性</span><span>分层修订</span><span>离线文字检查</span></div>
+</header>
 <div id="status" role="status" aria-live="polite">正在连接工作区…</div>
-<nav aria-label="工坊功能"><button class="active" data-tab="write" aria-selected="true">创作</button><button data-tab="manuscript" aria-selected="false">稿件</button><button data-tab="review" aria-selected="false">分域审读</button><button data-tab="revise" aria-selected="false">修订</button><button data-tab="audit" aria-selected="false">检查</button><button data-tab="project" aria-selected="false">故事资料</button><button data-tab="canon" aria-selected="false">连续性</button></nav>
-<section id="panel-write" class="panel">
-<h2>准备下一章</h2><p class="muted">使用 AiCode 当前聊天模型，不需额外 API Key。生成指令后送入输入框，由你确认发送。</p>
+<nav class="work-nav" aria-label="工坊功能"><button class="active" data-tab="write" aria-selected="true">创作</button><button data-tab="manuscript" aria-selected="false">稿件</button><button data-tab="review" aria-selected="false">分域审读</button><button data-tab="milestone" aria-selected="false">跨章复盘</button><button data-tab="revise" aria-selected="false">修订</button><button data-tab="audit" aria-selected="false">检查</button><button data-tab="project" aria-selected="false">故事资料</button><button data-tab="canon" aria-selected="false">连续性</button></nav>
+<section id="panel-write" class="panel panel-write">
+<div class="panel-heading"><div><div class="section-kicker">从这里开始</div><h2>准备下一章</h2><p class="muted">使用 AiCode 当前聊天模型，不需额外 API Key。生成指令后送入输入框，由你确认发送。</p></div></div>
+<div class="write-layout">
+<div class="write-main">
 <div class="grid"><label>创作阶段<select id="mode"><option value="idea">开书：故事核与前三章</option><option value="outline">章纲：目标、阻碍与后果</option><option value="chapterPlan">准备本章执行卡</option><option value="draft" selected>正文：完整章节</option><option value="continue">续写：接住前文断点</option><option value="review">审读本章</option><option value="seal">复盘：生成待确认状态变更</option></select></label><label>目标中文字符数<input id="target" type="number" min="100" max="10000" step="100" value="2000"></label></div>
-<details class="contract"><summary>章节执行卡（正文写作前由作者确认）</summary><p class="muted">执行卡只保存在本项目资料中。状态为“待确认”时，不可直接用它生成正文；完成后手动确认，再重新生成写作指令。</p><label>载入已保存版本<select id="p-chapterSelect"><option value="">当前编辑卡 / 未保存</option></select></label><label>章节编号 / 章名<input id="p-chapter" maxlength="100" placeholder="第 1 章 · 失物招领"></label><label>本章功能 / 主角欲望与失败代价<textarea id="p-chapterPurpose" rows="3" maxlength="2000" placeholder="本章结束时，局面必须发生什么变化？主角要什么，失败会失去什么？"></textarea></label><label>固定事件与不可更改事实<textarea id="p-chapterFixedEvents" rows="3" maxlength="4000"></textarea></label><label>场景节拍（建议 2–5 拍，每拍写行动→阻力→转折→后果）<textarea id="p-chapterBeats" rows="5" maxlength="8000"></textarea></label><label>章末落点<textarea id="p-chapterEnding" rows="2" maxlength="2000"></textarea></label><label>必须保留 / 必须避免<textarea id="p-chapterKeep" rows="2" maxlength="4000"></textarea></label><label>不写内容 / 视角与人物禁区<textarea id="p-chapterAvoid" rows="2" maxlength="4000"></textarea></label><label class="check-row"><input id="p-chapterStatus" type="checkbox">我已检查并确认这张执行卡，可以开始写正文</label><button data-action="save-contract">保存执行卡</button></details>
 <label>这次要写什么<textarea id="task" rows="4" maxlength="10000" placeholder="例如：写第一章。修钟表的女孩在旧表里听见明天的争吵，先从她接到一单修表生意写起。"></textarea></label>
 <label>前文 / 这章已有的素材<textarea id="source-write" rows="7" maxlength="100000" placeholder="续写时粘贴前文，尤其保留最后一个动作。"></textarea></label>
-<button data-action="compose-write" class="primary">生成创作指令</button>
+<button data-action="compose-write" class="primary compose-button">生成创作指令 <span aria-hidden="true">→</span></button>
+</div>
+<aside class="write-aside">
+<details class="contract"><summary><span class="contract-icon" aria-hidden="true">▤</span><span><strong>章节执行卡</strong><small>正文写作前确认目标与节拍</small></span><span class="summary-chevron" aria-hidden="true">⌄</span></summary><div class="contract-content"><p class="muted">执行卡保存在当前作品资料。未确认的执行卡不能用于正文生成。</p><label>载入已保存版本<select id="p-chapterSelect"><option value="">当前编辑卡 / 未保存</option></select></label><label>章节编号 / 章名<input id="p-chapter" maxlength="100" placeholder="第 1 章 · 失物招领"></label><label>本章功能 / 主角欲望与失败代价<textarea id="p-chapterPurpose" rows="3" maxlength="2000" placeholder="本章结束时，局面必须发生什么变化？主角要什么，失败会失去什么？"></textarea></label><label>固定事件与不可更改事实<textarea id="p-chapterFixedEvents" rows="3" maxlength="4000"></textarea></label><label>场景节拍（建议 2–5 拍，每拍写行动→阻力→转折→后果）<textarea id="p-chapterBeats" rows="5" maxlength="8000"></textarea></label><label>章末落点<textarea id="p-chapterEnding" rows="2" maxlength="2000"></textarea></label><label>必须保留 / 必须避免<textarea id="p-chapterKeep" rows="2" maxlength="4000"></textarea></label><label>不写内容 / 视角与人物禁区<textarea id="p-chapterAvoid" rows="2" maxlength="4000"></textarea></label><label class="check-row"><input id="p-chapterStatus" type="checkbox">我已检查并确认这张执行卡，可以开始写正文</label><button data-action="save-contract">保存执行卡</button></div></details>
+<div class="writing-note"><span class="note-dot"></span><div><strong>作者始终掌握最后决定</strong><p>指令由你检查后发送；正文、章节状态与故事正史都不会自动改写。</p></div></div>
+</aside>
+</div>
 </section>
 <section id="panel-manuscript" class="panel" hidden>
 <h2>章节稿件</h2><p class="muted">章节以独立 Markdown 文件保存在当前项目的 <code>.chapter-workshop/chapters/</code>。保存前检查同文件版本，冲突时不覆盖。章名使用独立哈希文件名，改名不会覆盖另一章。</p>
@@ -35,6 +46,18 @@
 <div class="actions"><button data-action="review-draft">放入当前聊天输入框</button><button data-action="review-copy">复制指令</button></div>
 <label>模型返回的阶段报告<textarea id="review-report" rows="10" maxlength="12000" placeholder="将本阶段审读报告粘贴在这里，核对证据后再确认保存。"></textarea></label>
 <button data-action="review-save">确认并保存本阶段报告</button><p id="review-status" class="muted"></p>
+</section>
+<section id="panel-milestone" class="panel" hidden>
+<h2>跨章节里程碑复盘</h2>
+<p class="muted">手动选择 2–12 章做阶段性回看。只读取当前工作区中已保存的章节正文；不自动在固定章数触发，也不承诺问题数量或评分。所选正文合计最多 20,000 字符。</p>
+<div id="milestone-chapters" class="milestone-chapters" aria-label="选择复盘章节"></div>
+<label>本轮关注点<textarea id="milestone-task" rows="3" maxlength="4000" placeholder="可选：例如检查人物目标是否偏移、哪些伏笔需要回看、某一卷的节奏是否失衡。"></textarea></label>
+<div class="actions"><button data-action="milestone-build" class="primary">构建跨章复盘指令</button><button data-action="milestone-draft">放入聊天输入框</button><button data-action="milestone-copy">复制指令</button></div>
+<label>复盘指令<textarea id="milestone-prompt" rows="10" maxlength="30000" placeholder="选择章节后生成。报告由当前聊天模型提供。"></textarea></label>
+<label>复盘报告<textarea id="milestone-report" rows="10" maxlength="8000" placeholder="将审阅过的跨章报告粘贴在这里，再确认保存。"></textarea></label>
+<div class="actions"><button data-action="milestone-save" class="primary">确认并保存复盘</button><button data-action="milestone-refresh">重新扫描章节文件</button></div>
+<p id="milestone-status" class="muted"></p>
+<h3>历史复盘</h3><div id="milestone-history" class="milestone-history" aria-live="polite"></div>
 </section>
 <section id="panel-revise" class="panel" hidden>
 <h2>按作者意图修订</h2><p class="muted">不会用堆口头禅、错别字或机械禁词来制造“人味”。</p>

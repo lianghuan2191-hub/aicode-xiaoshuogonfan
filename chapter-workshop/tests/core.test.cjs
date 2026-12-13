@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {audit, compose, profile, chapterContract, projectPaths, selectProjectPath, chapterFileName, manuscriptPath, reviewHash, reviewReadiness, saveReviewReport, reviewStage, validateSeal, DEFAULT_PROFILE} = require('../src/core.cjs');
+const {audit, compose, profile, chapterContract, projectPaths, selectProjectPath, chapterFileName, manuscriptPath, reviewHash, reviewReadiness, saveReviewReport, reviewStage, buildBatchReview, saveBatchReview, batchReviewIsFresh, validateSeal, DEFAULT_PROFILE} = require('../src/core.cjs');
 
 test('project data uses the new path and falls back to legacy data without moving it', () => {
   assert.deepEqual(projectPaths('/work/book/'), {current:'/work/book/.chapter-workshop/project.json',legacy:'/work/book/.novel-humanize/project.json'});
@@ -47,6 +47,24 @@ test('review stage construction requires declared predecessor reports', () => {
   const prompt=reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',previousReviews:{structure:'结构报告',character:'人物报告'}});
   assert.match(prompt.prompt,/连续性与正典/);
   assert.match(prompt.prompt,/结构报告/);
+});
+
+test('milestone review binds selected chapter snapshots and saves only matching reports', () => {
+  const chapters=[{chapter:'第 1 章',text:'她关上门。'},{chapter:'第 2 章',text:'门外传来敲击声。'}];
+  const built=buildBatchReview({chapters,task:'检查悬念承接'});
+  assert.equal(built.chapterCount,2);
+  assert.match(built.prompt,/第 1 章/);
+  assert.match(built.prompt,/第 2 章/);
+  assert.equal(built.prompt.includes('\\\\n\\\\n'),false);
+  const ledger=saveBatchReview({chapters,task:'检查悬念承接',report:'两章之间的悬念承接清楚。',expectedSnapshotHash:built.snapshotHash,promptHash:reviewHash(built.prompt)});
+  const manuscriptMap=new Map(chapters.map(item=>[item.chapter,{body:item.text}]));
+  assert.equal(batchReviewIsFresh(ledger[0],manuscriptMap),true);
+  manuscriptMap.set('第 2 章',{body:'门外空无一人。'});
+  assert.equal(batchReviewIsFresh(ledger[0],manuscriptMap),false);
+  assert.throws(()=>saveBatchReview({ledger,chapters,task:'改过的关注点',report:'报告',expectedSnapshotHash:built.snapshotHash,promptHash:reviewHash(built.prompt)}),/已变化/);
+  assert.throws(()=>buildBatchReview({chapters:[chapters[0]]}),/2–12/);
+  assert.throws(()=>buildBatchReview({chapters:[...chapters,...chapters]}),/不能重复/);
+  assert.throws(()=>buildBatchReview({chapters:[{chapter:'A',text:'x'.repeat(10001)},{chapter:'B',text:'y'.repeat(10000)}]}),/20000/);
 });
 
 test('profile applies defaults and rejects unsupported constraints', () => {

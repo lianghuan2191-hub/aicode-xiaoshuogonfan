@@ -3,7 +3,7 @@
   const core = window.NovelWorkshop;
   const $ = id => document.getElementById(id);
   const fields = Object.keys(core.DEFAULT_PROFILE).filter(k => k !== 'version');
-  let context, filePath, legacyFilePath, original = null, stored = {}, loaded = false, report = null, sealReport = null, sealFingerprint = '', dirty = false, manuscriptDirty = false, currentManuscript = null, reviewBuildSnapshot = null;
+  let context, filePath, legacyFilePath, original = null, stored = {}, loaded = false, report = null, sealReport = null, sealFingerprint = '', dirty = false, manuscriptDirty = false, currentManuscript = null, reviewBuildSnapshot = null, milestoneBuildSnapshot = null;
   const chapterCache = new Map();
   const status = (message, error = false) => { $('status').textContent = message; $('status').classList.toggle('error', error); };
   const readProfile = () => core.profile(Object.fromEntries(fields.map(k => {
@@ -50,6 +50,7 @@
   }
   function chapterDirectory() { return filePath.slice(0,filePath.lastIndexOf('/') + 1) + 'chapters'; }
   async function refreshManuscripts() {
+    await checkContext();
     chapterCache.clear();
     const dir = chapterDirectory();
     const stat = await host().fs.stat(dir,{contextKey:context.contextKey});
@@ -101,6 +102,46 @@
     $('review-chapter').value = chapter;
     renderReviewProgress();
   }
+  async function selectedMilestoneChapters() {
+    await checkContext();
+    const selected = [...document.querySelectorAll('[data-milestone-chapter]:checked')].map(input => input.value);
+    return Promise.all(selected.map(async chapter => {
+      const manuscript = chapterCache.get(chapter);
+      if (!manuscript) throw new Error('有章节已从当前扫描结果中消失，请重新扫描目录');
+      if (await readText(manuscript.path) !== manuscript.raw) throw new Error('“' + chapter + '”已在外部修改，请重新扫描章节目录后再构建复盘。');
+      return {chapter,text:manuscript.body};
+    }));
+  }
+  function renderMilestoneChapters() {
+    const root=$('milestone-chapters');
+    if(!root) return;
+    const selected=new Set([...root.querySelectorAll('[data-milestone-chapter]:checked')].map(input=>input.value));
+    root.replaceChildren();
+    const manuscripts=[...chapterCache.values()].sort((a,b)=>a.chapter.localeCompare(b.chapter,'zh-CN',{numeric:true,sensitivity:'base'}));
+    for(const manuscript of manuscripts) {
+      const label=document.createElement('label'); label.className='milestone-chapter';
+      const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.value=manuscript.chapter; checkbox.dataset.milestoneChapter=''; checkbox.checked=selected.has(manuscript.chapter);
+      const title=document.createElement('span'); title.textContent=manuscript.chapter + ' · ' + [...manuscript.body].length + ' 字';
+      checkbox.addEventListener('change',()=>{milestoneBuildSnapshot=null;$('milestone-prompt').value='';$('milestone-report').value='';$('milestone-status').textContent='章节选择已变更；请重新构建指令。';});
+      label.append(checkbox,title); root.append(label);
+    }
+    if(!manuscripts.length) {const p=document.createElement('p');p.className='muted';p.textContent='扫描到已保存章节后，可在此选择复盘范围。';root.append(p);}
+    renderMilestoneHistory();
+  }
+  function renderMilestoneHistory() {
+    const root=$('milestone-history');
+    if(!root) return;
+    root.replaceChildren();
+    const ledger=Array.isArray(stored.batchReviewLedger)?stored.batchReviewLedger:[];
+    for(const record of [...ledger].reverse().filter(item=>item && typeof item==='object')) {
+      const article=document.createElement('article');
+      const heading=document.createElement('strong'); heading.textContent=(Array.isArray(record.chapters)?record.chapters:[]).map(item=>item && typeof item.chapter==='string'?item.chapter:'').filter(Boolean).join('、') || '跨章复盘';
+      const date=document.createElement('p'); date.className='muted'; date.textContent=new Date(record.savedAt).toLocaleString() + ' · ' + (core.batchReviewIsFresh(record,chapterCache)?'按最近扫描内容有效':'已变化或章节缺失，复盘过期');
+      const report=document.createElement('details'); const summary=document.createElement('summary'); summary.textContent='查看已保存报告'; const content=document.createElement('p'); content.className='milestone-report'; content.textContent=typeof record.report==='string'?record.report:'';
+      report.append(summary,content); article.append(heading,date,report); root.append(article);
+    }
+    if(!ledger.length) {const p=document.createElement('p');p.className='muted';p.textContent='尚无已保存的跨章节复盘。';root.append(p);}
+  }
   function contractFromForm() {
     return {chapter:$('p-chapter').value.trim(),purpose:$('p-chapterPurpose').value,fixedEvents:$('p-chapterFixedEvents').value,sceneBeats:$('p-chapterBeats').value,ending:$('p-chapterEnding').value,keep:$('p-chapterKeep').value,avoid:$('p-chapterAvoid').value,status:$('p-chapterStatus').checked?'approved':'planned'};
   }
@@ -130,6 +171,7 @@
       for (const item of chapterCache.values()) reviewSelect.append(new Option(item.chapter,item.chapter));
       reviewSelect.value = current;
     }
+    renderMilestoneChapters();
     const contractSelect = $('p-chapterSelect');
     if (contractSelect) {
       const current = contractSelect.value;
@@ -325,13 +367,41 @@
       const snapshot=await readProjectFromDisk();if(snapshot.raw!==original)throw new Error('作品资料已被其他页面修改，请重载后再保存审读记录。');
       await writeProject({...snapshot.value,reviewLedger},snapshot.raw);renderReviewProgress();
       $('review-status').textContent='本阶段审读已保存。后续阶段按依赖解锁；章节正文变更会使本章审读记录过期。';
-    }
+    },
+    'milestone-build': async () => {
+      const chapters=await selectedMilestoneChapters();
+      const built=core.buildBatchReview({chapters,task:$('milestone-task').value});
+      milestoneBuildSnapshot={snapshotHash:built.snapshotHash,promptHash:core.reviewHash(built.prompt),chapters:built.chapters,task:$('milestone-task').value};
+      $('milestone-prompt').value=built.prompt;
+      $('milestone-report').value='';
+      $('milestone-status').textContent='已为 ' + built.chapterCount + ' 章构建复盘指令（' + built.characters + ' 字符）。请提交到聊天获取报告，审阅后再保存。';
+    },
+    'milestone-draft': async () => {if(!milestoneBuildSnapshot)throw new Error('请先构建跨章复盘指令');await host().chat.setDraft($('milestone-prompt').value,{append:false});status('跨章复盘指令已放入聊天输入框，尚未发送。');},
+    'milestone-copy': async () => {if(!milestoneBuildSnapshot)throw new Error('请先构建跨章复盘指令');await host().clipboard.write($('milestone-prompt').value);status('跨章复盘指令已复制。');},
+    'milestone-save': async () => {
+      if(!milestoneBuildSnapshot)throw new Error('请先构建跨章复盘指令');
+      const chapters=await selectedMilestoneChapters();
+      const current=core.buildBatchReview({chapters,task:$('milestone-task').value});
+      if(current.snapshotHash!==milestoneBuildSnapshot.snapshotHash || core.reviewHash($('milestone-prompt').value)!==milestoneBuildSnapshot.promptHash) throw new Error('章节选择、正文、关注点或复盘指令已变化，请重新构建后再保存');
+      const ledger=core.saveBatchReview({ledger:stored.batchReviewLedger||[],chapters,task:$('milestone-task').value,report:$('milestone-report').value,expectedSnapshotHash:milestoneBuildSnapshot.snapshotHash,promptHash:milestoneBuildSnapshot.promptHash});
+      const snapshot=await readProjectFromDisk();if(snapshot.raw!==original)throw new Error('作品资料已被其他页面修改，请重载后再保存复盘记录。');
+      await writeProject({...snapshot.value,batchReviewLedger:ledger},snapshot.raw);
+      milestoneBuildSnapshot=null;$('milestone-report').value='';renderMilestoneHistory();
+      $('milestone-status').textContent='跨章节复盘已保存。正文不会修改；任一所选章节正文变化后，该记录会标为过期。';
+    },
+    'milestone-refresh': async () => {
+      if(manuscriptDirty&&!window.confirm('重新扫描章节不会保存当前未保存正文，继续吗？'))return;
+      milestoneBuildSnapshot=null;$('milestone-prompt').value='';$('milestone-report').value='';
+      await refreshManuscripts();
+      $('milestone-status').textContent='章节目录已重新扫描。';
+    },
+    'milestone-task-change': () => {milestoneBuildSnapshot=null;$('milestone-prompt').value='';$('milestone-report').value='';$('milestone-status').textContent='关注点已修改；请重新构建指令。';}
   };
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
     if (manuscriptDirty && button.dataset.tab !== 'manuscript' && !window.confirm('章节正文尚未保存，继续离开稿件页吗？')) return;
     document.querySelectorAll('[data-tab]').forEach(b => {const active = b === button; b.classList.toggle('active',active); b.setAttribute('aria-selected',String(active));});
     document.querySelectorAll('.panel[id^="panel-"]').forEach(p => p.hidden = p.id !== 'panel-' + button.dataset.tab);
-    $('prompt-panel').hidden = ['project','canon','audit','manuscript','review'].includes(button.dataset.tab) || !$('prompt').value;
+    $('prompt-panel').hidden = ['project','canon','audit','manuscript','review','milestone'].includes(button.dataset.tab) || !$('prompt').value;
   }));
   core.REVIEW_STAGES.forEach(stage => $('review-stage').append(new Option(stage.label,stage.id)));
   $('chapter-select').addEventListener('change', async () => {
@@ -339,8 +409,8 @@
     if ($('chapter-select').value) { try { await loadManuscript($('chapter-select').value); } catch(e) { status(e.message,true); } }
     else {currentManuscript=null;$('chapter-title').value='';$('chapter-body').value='';manuscriptDirty=false;renderReviewProgress();}
   });
-  $('chapter-title').addEventListener('input', () => { manuscriptDirty = true; });
-  $('chapter-body').addEventListener('input', () => { manuscriptDirty = true; chapterCache.delete($('chapter-title').value.trim()); renderReviewProgress(); });
+  $('chapter-title').addEventListener('input', () => { manuscriptDirty = true; milestoneBuildSnapshot=null; $('milestone-prompt').value=''; $('milestone-report').value=''; });
+  $('chapter-body').addEventListener('input', () => { manuscriptDirty = true; chapterCache.delete($('chapter-title').value.trim()); milestoneBuildSnapshot=null; $('milestone-prompt').value=''; $('milestone-report').value=''; renderMilestoneChapters(); renderReviewProgress(); });
   $('review-chapter').addEventListener('change', () => {
     const manuscript=chapterCache.get($('review-chapter').value);
     if (manuscript && (!currentManuscript || currentManuscript.chapter!==manuscript.chapter)) {
@@ -351,6 +421,7 @@
   });
   $('review-stage').addEventListener('change', () => renderReviewProgress());
   $('review-scope').addEventListener('input', () => { $('review-prompt').value=''; renderReviewProgress(); });
+  $('milestone-task').addEventListener('input',actions['milestone-task-change']);
   const contractFieldIds = ['p-chapter','p-chapterPurpose','p-chapterFixedEvents','p-chapterBeats','p-chapterEnding','p-chapterKeep','p-chapterAvoid'];
   contractFieldIds.forEach(id => $(id).addEventListener('input', () => {
     $('p-chapterStatus').checked = false;
@@ -379,7 +450,7 @@
     event.preventDefault(); try {await host().ui.openUrl(a.href);} catch(e) {status(e.message,true);}
   }));
   window.addEventListener('beforeunload', e => {
-    if (dirty || manuscriptDirty || ['source-write','source-revise','source-audit','task','revision-task','prompt'].some(id => $(id).value)) {e.preventDefault(); e.returnValue = '';}
+    if (dirty || manuscriptDirty || ['source-write','source-revise','source-audit','task','revision-task','prompt','milestone-task','milestone-prompt','milestone-report'].some(id => $(id).value)) {e.preventDefault(); e.returnValue = '';}
   });
   fillProfile(core.DEFAULT_PROFILE);
   (async () => {
