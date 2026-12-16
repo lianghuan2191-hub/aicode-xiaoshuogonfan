@@ -31,8 +31,10 @@ test('review workflow gates dependent stages and invalidates downstream reports'
   const second=saveReviewReport({reviewLedger:first,chapter:'第 1 章',body,stage:'character',report:'人物报告'});
   const third=saveReviewReport({reviewLedger:second,chapter:'第 1 章',body,stage:'continuity',report:'连续性报告'});
   const fourth=saveReviewReport({reviewLedger:third,chapter:'第 1 章',body,stage:'pacing',report:'节奏报告'});
-  const fifth=saveReviewReport({reviewLedger:fourth,chapter:'第 1 章',body,stage:'prose',report:'语言报告'});
+  const fifth=saveReviewReport({reviewLedger:fourth,chapter:'第 1 章',body,stage:'prose',taskHash:'1234567890abcdef',promptHash:'fedcba0987654321',report:'语言报告'});
   assert.equal(reviewReadiness(fifth,'第 1 章','prose',body).completed,true);
+  assert.equal(fifth[0].reports.prose.taskHash,'1234567890abcdef');
+  assert.equal(fifth[0].reports.prose.promptHash,'fedcba0987654321');
   const edited=reviewReadiness(fifth,'第 1 章','prose',body+'再改一行');
   assert.equal(edited.fresh,false);
   assert.equal(edited.ready,false);
@@ -42,11 +44,13 @@ test('review workflow gates dependent stages and invalidates downstream reports'
   assert.equal(reviewReadiness(scoped,'片段','character',body,'抽屉').ready,false);
 });
 
-test('review stage construction requires declared predecessor reports', () => {
+test('review stage construction requires declared predecessor reports and includes author focus', () => {
   assert.throws(()=>reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',previousReviews:{structure:'结构报告'}}),/character/);
-  const prompt=reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',previousReviews:{structure:'结构报告',character:'人物报告'}});
+  const prompt=reviewStage({chapter:'第 2 章',text:'正文',stage:'continuity',task:'重点核对人物知情边界',previousReviews:{structure:'结构报告',character:'人物报告'}});
   assert.match(prompt.prompt,/连续性与正典/);
   assert.match(prompt.prompt,/结构报告/);
+  assert.match(prompt.prompt,/重点核对人物知情边界/);
+  assert.equal(prompt.prompt.includes('\\\\n'),false);
 });
 
 test('milestone review binds selected chapter snapshots and saves only matching reports', () => {
@@ -119,6 +123,8 @@ test('compose requires source for continuation, revision and diagnosis', () => {
   for (const mode of ['continue','revise','diagnose']) assert.throws(() => compose({mode,task:'做事'}), /需要原文/);
   assert.throws(() => compose({mode:'draft',task:'写作',targetWords:99}), /100–10000/);
   assert.throws(() => compose({mode:'draft',task:'写作',profile:{quoteStyle:'invalid'}}), /quoteStyle/);
+  assert.throws(() => compose({mode:'draft',task:'写作',chapterContract:{status:'approved'}}), /章节名/);
+  assert.throws(() => compose({mode:'draft',task:'写作',chapterContract:{chapter:'第 1 章',purpose:'',status:'approved'}}), /本章目的/);
 });
 
 test('compose requires an approved complete chapter contract before prose', () => {
@@ -137,7 +143,7 @@ test('compose creates evidence-based chapter reviews and candidate seals only', 
   const seal = compose({mode:'seal',task:'复盘',text:source,chapterContract:{chapter:'第 1 章',purpose:'归还钥匙',status:'approved'}});
   assert.match(seal.prompt,/evidence/);
   assert.match(seal.prompt,/不能自行写入正史/);
-  assert.throws(() => compose({mode:'seal',task:'复盘',text:source,chapterContract:{chapter:'第 1 章',purpose:'归还钥匙',status:'planned'}}), /作者已确认/);
+  assert.throws(() => compose({mode:'seal',task:'复盘',text:source,chapterContract:{chapter:'第 1 章',purpose:'归还钥匙',status:'planned'}}), /尚未获作者确认/);
 });
 
 test('seal verification requires exact source evidence and explicit uncertain status', () => {

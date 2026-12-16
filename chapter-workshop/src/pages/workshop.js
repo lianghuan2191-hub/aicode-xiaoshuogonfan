@@ -3,7 +3,7 @@
   const core = window.NovelWorkshop;
   const $ = id => document.getElementById(id);
   const fields = Object.keys(core.DEFAULT_PROFILE).filter(k => k !== 'version');
-  let context, filePath, legacyFilePath, original = null, stored = {}, loaded = false, report = null, sealReport = null, sealFingerprint = '', dirty = false, manuscriptDirty = false, currentManuscript = null, reviewBuildSnapshot = null, milestoneBuildSnapshot = null;
+  let context, filePath, legacyFilePath, original = null, stored = {}, loaded = false, report = null, sealReport = null, sealFingerprint = '', dirty = false, manuscriptDirty = false, currentManuscript = null, reviewBuildSnapshot = null, reviewReportDirty = false, milestoneBuildSnapshot = null;
   const chapterCache = new Map();
   const status = (message, error = false) => { $('status').textContent = message; $('status').classList.toggle('error', error); };
   const readProfile = () => core.profile(Object.fromEntries(fields.map(k => {
@@ -60,7 +60,7 @@
     const files = listed.entries.filter(item => !item.isDir && /^chapter-[a-f0-9]{8}\.md$/.test(item.name));
     for (const file of files) {
       const raw = await readText(dir + '/' + file.name);
-      const match = raw.match(/^# (.+)\r?\n/);
+      const match = raw.match(/^# (.+)\r?\n(?:\r?\n)?/);
       if (match) chapterCache.set(match[1],{chapter:match[1],body:raw.slice(match[0].length),raw,path:dir + '/' + file.name});
     }
     renderChapters();
@@ -200,7 +200,8 @@
     const readiness = chapter && body.trim() && stage ? core.reviewReadiness(ledger,chapter,stage.id,body,scope) : null;
     $('review-prerequisite').textContent = !chapter ? '先选择已保存章节。' : !body.trim() ? '所选章节内容为空。' : entry && !readiness.fresh ? '章节正文与上次审读基线不同，之前的审读报告已过期。' : readiness.ready ? '前置审读已完成，可构建本阶段指令。' : stage.dependsOn.length ? '需要先保存前置阶段：' + stage.dependsOn.map(id => core.REVIEW_STAGES.find(item=>item.id===id).label).join('、') : '首阶段可开始。';
     const report = readiness && readiness.reports[stage.id];
-    $('review-report').value = report && readiness.fresh ? report.text : '';
+    const savedText = report && readiness.fresh ? report.text : '';
+    if (!reviewReportDirty || $('review-report').value === savedText) $('review-report').value = savedText;
     $('review-save').disabled = !readiness || !readiness.ready;
   }
   async function loadProject() {
@@ -337,7 +338,7 @@
       status('已新建写作会话并填入草稿，尚未发送。关闭工坊后即可开始。');
     },
     'chapter-new': () => { if(manuscriptDirty&&!window.confirm('丢弃未保存正文并新建章节吗？'))return; $('chapter-select').value=''; $('review-chapter').value=''; $('chapter-title').value=''; $('chapter-body').value=''; $('chapter-status').textContent='新建草稿；写入前不会修改磁盘。'; currentManuscript=null; manuscriptDirty=false; renderReviewProgress(); },
-    'chapter-load': async () => { await loadManuscript($('chapter-select').value); },
+    'chapter-load': async () => { if (manuscriptDirty && !window.confirm('丢弃未保存正文并重新读取吗？')) return; await loadManuscript($('chapter-select').value); },
     'chapter-save': async () => { await saveManuscript(); },
     'chapter-export': async () => {
       if (!currentManuscript) throw new Error('请先读取或保存章节');
@@ -351,10 +352,13 @@
       if (manuscriptDirty && currentManuscript && currentManuscript.chapter===chapter) throw new Error('当前正文有未保存更改，请先保存稿件，再发起审读。');
       const stage=$('review-stage').value;
       const scope=$('review-scope').value.trim() || manuscript.body;
+      const task=$('review-task').value.trim();
       const readiness=core.reviewReadiness(stored.reviewLedger||[],chapter,stage,manuscript.body,scope);
       if (!readiness.ready) throw new Error('先完成并保存该阶段的前置审读');
-      const prompt=core.reviewStage({chapter,text:scope,stage,chapterContract:(stored.chapterLedger||[]).find(x=>x.chapter===chapter),project:readProfile(),previousReviews:Object.fromEntries(Object.entries(readiness.reports).map(([k,v])=>[k,v.text]))});
+      const prompt=core.reviewStage({chapter,text:scope,stage,task,chapterContract:(stored.chapterLedger||[]).find(x=>x.chapter===chapter),project:readProfile(),previousReviews:Object.fromEntries(Object.entries(readiness.reports).map(([k,v])=>[k,v.text]))});
+      reviewBuildSnapshot={chapter,stage,bodyHash:core.reviewHash(manuscript.body),scopeHash:core.reviewHash(scope),taskHash:core.reviewHash(task),promptHash:core.reviewHash(prompt.prompt)};
       $('review-prompt').value=prompt.prompt;
+      reviewReportDirty=false;
       $('review-status').textContent='阶段指令已生成。请放入聊天获取审读报告，再粘贴并确认保存。';
     },
     'review-draft': async () => { const prompt=$('review-prompt').value;if(!prompt)throw new Error('先构建审读指令');await host().chat.setDraft(prompt,{append:false});status('审读指令已放入聊天输入框，尚未发送。'); },
@@ -363,9 +367,11 @@
       const chapter=$('review-chapter').value;const stage=$('review-stage').value;const manuscript=chapterCache.get(chapter);
       if(!manuscript)throw new Error('请先载入章节正文');
       const scope=$('review-scope').value.trim() || manuscript.body;
-      const reviewLedger=core.saveReviewReport({reviewLedger:stored.reviewLedger||[],chapter,body:manuscript.body,scope,stage,report:$('review-report').value});
+      const task=$('review-task').value.trim();
+      if (!reviewBuildSnapshot || reviewBuildSnapshot.chapter!==chapter || reviewBuildSnapshot.stage!==stage || reviewBuildSnapshot.bodyHash!==core.reviewHash(manuscript.body) || reviewBuildSnapshot.scopeHash!==core.reviewHash(scope) || reviewBuildSnapshot.taskHash!==core.reviewHash(task) || reviewBuildSnapshot.promptHash!==core.reviewHash($('review-prompt').value)) throw new Error('章节、阶段、审读范围、关注点或指令已变化，请重新构建审读指令');
+      const reviewLedger=core.saveReviewReport({reviewLedger:stored.reviewLedger||[],chapter,body:manuscript.body,scope,stage,report:$('review-report').value,taskHash:reviewBuildSnapshot.taskHash,promptHash:reviewBuildSnapshot.promptHash});
       const snapshot=await readProjectFromDisk();if(snapshot.raw!==original)throw new Error('作品资料已被其他页面修改，请重载后再保存审读记录。');
-      await writeProject({...snapshot.value,reviewLedger},snapshot.raw);renderReviewProgress();
+      await writeProject({...snapshot.value,reviewLedger},snapshot.raw); reviewReportDirty=false; renderReviewProgress();
       $('review-status').textContent='本阶段审读已保存。后续阶段按依赖解锁；章节正文变更会使本章审读记录过期。';
     },
     'milestone-build': async () => {
@@ -420,7 +426,9 @@
     renderReviewProgress();
   });
   $('review-stage').addEventListener('change', () => renderReviewProgress());
-  $('review-scope').addEventListener('input', () => { $('review-prompt').value=''; renderReviewProgress(); });
+  $('review-scope').addEventListener('input', () => { reviewBuildSnapshot=null; reviewReportDirty=false; $('review-prompt').value=''; $('review-report').value=''; renderReviewProgress(); });
+  $('review-task').addEventListener('input', () => { reviewBuildSnapshot=null; reviewReportDirty=false; $('review-prompt').value=''; $('review-report').value=''; renderReviewProgress(); });
+  $('review-report').addEventListener('input', () => { reviewReportDirty=true; });
   $('milestone-task').addEventListener('input',actions['milestone-task-change']);
   const contractFieldIds = ['p-chapter','p-chapterPurpose','p-chapterFixedEvents','p-chapterBeats','p-chapterEnding','p-chapterKeep','p-chapterAvoid'];
   contractFieldIds.forEach(id => $(id).addEventListener('input', () => {
