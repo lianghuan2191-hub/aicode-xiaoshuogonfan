@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾章小说工坊</title>
+<link rel="stylesheet" href="/__aicode/theme.css"><link rel="stylesheet" href="assets/workshop.css">
+</head>
+<body>
+<main>
+<header class="app-header">
+<div class="brand-lockup"><div class="brand-mark" aria-hidden="true">拾</div><div class="brand-copy"><div class="eyebrow">CHAPTER WORKSHOP <span>·</span> 写作工作台</div><h1>拾章小说工坊</h1></div></div>
+<p class="brand-description">从故事方向到章节定稿，让每个决定都回到作者手里。</p>
+<div class="badges"><span>设定连续性</span><span>分层修订</span><span>离线文字检查</span></div>
+</header>
+<div id="status" role="status" aria-live="polite">正在连接工作区…</div>
+<nav class="work-nav" aria-label="工坊功能"><button class="active" data-tab="write" aria-selected="true">创作</button><button data-tab="manuscript" aria-selected="false">稿件</button><button data-tab="review" aria-selected="false">分域审读</button><button data-tab="milestone" aria-selected="false">跨章复盘</button><button data-tab="revise" aria-selected="false">修订</button><button data-tab="audit" aria-selected="false">检查</button><button data-tab="project" aria-selected="false">故事资料</button><button data-tab="canon" aria-selected="false">连续性</button></nav>
+<section id="panel-write" class="panel panel-write">
+<div class="panel-heading"><div><div class="section-kicker">从这里开始</div><h2>准备下一章</h2><p class="muted">使用 AiCode 当前聊天模型，不需额外 API Key。生成指令后送入输入框，由你确认发送。</p></div></div>
+<div class="write-layout">
+<div class="write-main">
+<div class="grid"><label>创作阶段<select id="mode"><option value="idea">开书：故事核与前三章</option><option value="outline">章纲：目标、阻碍与后果</option><option value="chapterPlan">准备本章执行卡</option><option value="draft" selected>正文：完整章节</option><option value="continue">续写：接住前文断点</option><option value="review">审读本章</option><option value="seal">复盘：生成待确认状态变更</option></select></label><label>目标中文字符数<input id="target" type="number" min="100" max="10000" step="100" value="2000"></label></div>
+<label>这次要写什么<textarea id="task" rows="4" maxlength="10000" placeholder="例如：写第一章。修钟表的女孩在旧表里听见明天的争吵，先从她接到一单修表生意写起。"></textarea></label>
+<label>前文 / 这章已有的素材<textarea id="source-write" rows="7" maxlength="100000" placeholder="续写时粘贴前文，尤其保留最后一个动作。"></textarea></label>
+<button data-action="compose-write" class="primary compose-button">生成创作指令 <span aria-hidden="true">→</span></button>
+</div>
+<aside class="write-aside">
+<details class="contract"><summary><span class="contract-icon" aria-hidden="true">▤</span><span><strong>章节执行卡</strong><small>正文写作前确认目标与节拍</small></span><span class="summary-chevron" aria-hidden="true">⌄</span></summary><div class="contract-content"><p class="muted">执行卡保存在当前作品资料。未确认的执行卡不能用于正文生成。</p><label>载入已保存版本<select id="p-chapterSelect"><option value="">当前编辑卡 / 未保存</option></select></label><label>章节编号 / 章名<input id="p-chapter" maxlength="100" placeholder="第 1 章 · 失物招领"></label><label>本章功能 / 主角欲望与失败代价<textarea id="p-chapterPurpose" rows="3" maxlength="2000" placeholder="本章结束时，局面必须发生什么变化？主角要什么，失败会失去什么？"></textarea></label><label>固定事件与不可更改事实<textarea id="p-chapterFixedEvents" rows="3" maxlength="4000"></textarea></label><label>场景节拍（建议 2–5 拍，每拍写行动→阻力→转折→后果）<textarea id="p-chapterBeats" rows="5" maxlength="8000"></textarea></label><label>章末落点<textarea id="p-chapterEnding" rows="2" maxlength="2000"></textarea></label><label>必须保留 / 必须避免<textarea id="p-chapterKeep" rows="2" maxlength="4000"></textarea></label><label>不写内容 / 视角与人物禁区<textarea id="p-chapterAvoid" rows="2" maxlength="4000"></textarea></label><label class="check-row"><input id="p-chapterStatus" type="checkbox">我已检查并确认这张执行卡，可以开始写正文</label><button data-action="save-contract">保存执行卡</button></div></details>
+<div class="writing-note"><span class="note-dot"></span><div><strong>作者始终掌握最后决定</strong><p>指令由你检查后发送；正文、章节状态与故事正史都不会自动改写。</p></div></div>
+</aside>
+</div>
+</section>
+<section id="panel-manuscript" class="panel" hidden>
+<h2>章节稿件</h2><p class="muted">章节以独立 Markdown 文件保存在当前项目的 <code>.chapter-workshop/chapters/</code>。保存前检查同文件版本，冲突时不覆盖。章名使用独立哈希文件名，改名不会覆盖另一章。</p>
+<div class="grid"><label>选择已保存章节<select id="chapter-select"><option value="">新章节</option></select></label><label>章节标题<input id="chapter-title" maxlength="100" placeholder="第 1 章 · 新章标题"></label></div>
+<label>章节正文<textarea id="chapter-body" rows="22" maxlength="100000" placeholder="在这里编辑章节正文。保存是手动操作。"></textarea></label>
+<div class="actions"><button data-action="chapter-new">新建空白章</button><button data-action="chapter-load">读取所选章节</button><button data-action="chapter-save" class="primary">保存章节</button><button data-action="chapter-export">导出 Markdown</button></div><p id="chapter-status" class="muted"></p>
+</section>
+<section id="panel-review" class="panel" hidden>
+<h2>分域审读流程</h2><p class="muted">按依赖逐项进行，当前聊天模型一次只审一个维度。阶段报告由作者审阅后手动确认保存；修改正文后，相关旧报告标为过期并需重审。</p>
+<div class="grid"><label>章节<select id="review-chapter"><option value="">先从稿件中选择章节</option></select></label><label>审读阶段<select id="review-stage"></select></label></div>
+<label>本轮审读范围（默认整章）<textarea id="review-scope" rows="5" maxlength="20000" placeholder="默认自动载入整章。需要聚焦时可替换为指定场景或片段。仅对当前范围存审读完成状态。"></textarea></label>
+<div id="review-progress" class="stats" aria-live="polite"></div><p id="review-prerequisite" class="muted"></p>
+<label>本阶段审读任务（可补充关注点）<textarea id="review-task" rows="3" maxlength="4000" placeholder="可选：说明这一轮最想检查的具体问题。"></textarea></label>
+<button data-action="review-build" class="primary">构建本阶段审读指令</button>
+<label>审读指令<textarea id="review-prompt" rows="9" maxlength="30000" placeholder="选择章节和已解锁阶段后生成。"></textarea></label>
+<div class="actions"><button data-action="review-draft">放入当前聊天输入框</button><button data-action="review-copy">复制指令</button></div>
+<label>模型返回的阶段报告<textarea id="review-report" rows="10" maxlength="12000" placeholder="将本阶段审读报告粘贴在这里，核对证据后再确认保存。"></textarea></label>
+<button id="review-save" data-action="review-save">确认并保存本阶段报告</button><p id="review-status" class="muted"></p>
+</section>
+<section id="panel-milestone" class="panel" hidden>
+<h2>跨章节里程碑复盘</h2>
+<p class="muted">手动选择 2–12 章做阶段性回看。只读取当前工作区中已保存的章节正文；不自动在固定章数触发，也不承诺问题数量或评分。所选正文合计最多 20,000 字符。</p>
+<div id="milestone-chapters" class="milestone-chapters" aria-label="选择复盘章节"></div>
+<label>本轮关注点<textarea id="milestone-task" rows="3" maxlength="4000" placeholder="可选：例如检查人物目标是否偏移、哪些伏笔需要回看、某一卷的节奏是否失衡。"></textarea></label>
+<div class="actions"><button data-action="milestone-build" class="primary">构建跨章复盘指令</button><button data-action="milestone-draft">放入聊天输入框</button><button data-action="milestone-copy">复制指令</button></div>
+<label>复盘指令<textarea id="milestone-prompt" rows="10" maxlength="30000" placeholder="选择章节后生成。报告由当前聊天模型提供。"></textarea></label>
+<label>复盘报告<textarea id="milestone-report" rows="10" maxlength="8000" placeholder="将审阅过的跨章报告粘贴在这里，再确认保存。"></textarea></label>
+<div class="actions"><button data-action="milestone-save" class="primary">确认并保存复盘</button><button data-action="milestone-refresh">重新扫描章节文件</button></div>
+<p id="milestone-status" class="muted"></p>
+<h3>历史复盘</h3><div id="milestone-history" class="milestone-history" aria-live="polite"></div>
+</section>
+<section id="panel-revise" class="panel" hidden>
+<h2>按作者意图修订</h2><p class="muted">不会用堆口头禅、错别字或机械禁词来制造“人味”。</p>
+<div class="grid"><label>处理方式<select id="revise-mode"><option value="revise">修订全文</option><option value="diagnose">只诊断，不改写</option></select></label><label>修改力度<select id="strength"><option value="light">轻：表达、重复与对白</option><option value="medium">中：局部衔接与段落</option><option value="deep">深：表达结构重写</option></select></label></div>
+<label>必须保留 / 希望改善<textarea id="revision-task" rows="3" maxlength="10000" placeholder="例如：保留所有情节与伏笔，让主角对白更简短，删去旁白替人物解释情绪的句子。"></textarea></label>
+<label>待修订原文<textarea id="source-revise" rows="12" maxlength="100000" placeholder="粘贴一章或一场戏。长稿请分章处理，指令包超限会明确报错，不静默截断。"></textarea></label>
+<button data-action="compose-revise" class="primary">生成修订指令</button>
+</section>
+<section id="panel-audit" class="panel" hidden>
+<h2>本地文本审读线索</h2><p class="muted">本地扫描不上传原稿，也不调用模型。结果不是 AI 来源判定，更不是检测平台评分。</p>
+<label>检查正文<textarea id="source-audit" rows="12" maxlength="100000" placeholder="检查套话、空情绪、假精确候选和故事资料中的标点偏好。"></textarea></label>
+<div class="actions"><button data-action="audit" class="primary">开始本地检查</button><button data-action="use-revision">从修订区取原文</button><button data-action="copy-report">复制检查报告</button></div>
+<div id="audit-result" aria-live="polite"></div>
+</section>
+<section id="panel-canon" class="panel" hidden>
+<h2>连载状态台账</h2><p class="muted">人物知情、时间线、物件与伏笔仍由作者维护；定稿复盘的引文会逐字验证后，作为候选材料供作者合并。这里不自动提交正史。</p>
+<label>本次复盘章名（需与执行卡一致）<input id="seal-chapter" maxlength="100" placeholder="第 1 章 · 失物招领"></label>
+<label>已审阅正文<textarea id="seal-source" rows="10" maxlength="100000" placeholder="粘贴本章定稿。每条已验证状态需要与此处原文对应的逐字引文。"></textarea></label>
+<label>复盘 JSON（使用“创作 → 复盘：生成待确认状态变更”后粘贴）<textarea id="seal-payload" rows="8" maxlength="30000" placeholder="{\"chapter\":\"第 1 章 · 失物招领\",\"summary\":\"...\",\"facts\":[{\"fact\":\"...\",\"evidence\":\"正文原文短引\"}],\"characterChanges\":[],\"knowledgeChanges\":[],\"timeline\":[],\"objects\":[],\"plotThreads\":[],\"carryForward\":[\"待作者确认：...\"]}"></textarea></label>
+<div class="actions"><button data-action="validate-seal" class="primary">校验原文引句</button><button data-action="save-seal">保存为引文校验候选</button><button data-action="copy-seal">复制候选 JSON</button></div>
+<div id="seal-result" aria-live="polite"></div>
+<p class="muted">确认复盘后，再由作者手动把接受的事实合并进故事资料。逐字匹配只能确认引文存在，不能证明解释正确。</p>
+</section>
+<section id="panel-project" class="panel" hidden>
+<h2>作品状态与章节接续</h2><p class="muted">仅点“保存”才写入当前工作区 <code>.chapter-workshop/project.json</code>（旧版资料会原位读取与更新）。不自动改章节、不跨作品共享资料。</p>
+<div class="grid"><label>书名<input id="p-title" maxlength="20000" placeholder="暂定书名"></label><label>题材<input id="p-genre" maxlength="20000" placeholder="都市 / 悬疑 / 玄幻…"></label></div>
+<label>叙事视角<input id="p-pov" maxlength="20000"></label>
+<label>文风与禁区<textarea id="p-style" rows="3" maxlength="20000"></textarea></label>
+<label>人物声口 / 关系 / 设定<textarea id="p-characters" rows="5" maxlength="20000" placeholder="每人写：当前欲望、底线、说话习惯、与他人的利益关系。不要只有外貌。"></textarea></label>
+<label>故事大纲<textarea id="p-outline" rows="5" maxlength="20000"></textarea></label>
+<label>连续性摘要<textarea id="p-continuity" rows="4" maxlength="20000" placeholder="记录最近一章结尾的场景、当事人、伤势、物件位置及关系变化。"></textarea></label>
+<label>时间线<textarea id="p-timeline" rows="3" maxlength="20000" placeholder="标出相对时间、事件顺序、路程和恢复时间。日期不明就写大致时段，不伪造精确日期。"></textarea></label>
+<label>人物知情表<textarea id="p-knowledge" rows="3" maxlength="20000" placeholder="按人物写：已知 / 误信 / 未知，信息从哪一场获得。不要让角色提前知道秘密。"></textarea></label>
+<label>伏笔 / 故事线<textarea id="p-plotThreads" rows="3" maxlength="20000" placeholder="每条记录出现位置、读者可见信息、当前状态与计划回收窗口。计划不等于已发生。"></textarea></label>
+<label>世界规则 / 能力代价<textarea id="p-worldRules" rows="3" maxlength="20000" placeholder="记录本书已确认的规则、限制、代价与例外来源。建议不能直接升格为正史。"></textarea></label>
+<label>作者授权的文风样本<textarea id="p-sample" rows="4" maxlength="20000" placeholder="自己的短样本即可，用于提炼通用技法，不逐句复制。"></textarea></label>
+<div class="grid"><label>对白引号<select id="p-quoteStyle"><option value="curly">中文弯引号 “ ”</option><option value="corner">直角引号「 」</option><option value="preserve">沿用原稿</option></select></label><label>破折号<select id="p-dashPolicy"><option value="warn">提示，人工判断</option><option value="allow">允许</option><option value="forbid">禁用</option></select></label></div>
+<div class="actions"><button data-action="save-project" class="primary">保存故事资料</button><button data-action="reload-project">重新读取</button><button data-action="export-project">复制资料 JSON</button></div>
+<p id="project-location" class="muted"></p>
+</section>
+<section id="prompt-panel" class="panel" hidden><h2>可编辑的创作指令</h2><p class="muted">故事资料会随指令交给当前聊天模型。下面操作不自动发送，也不额外调用供应商。</p><label>指令预览<textarea id="prompt" rows="12" maxlength="30000"></textarea></label><div class="actions"><button data-action="draft" class="primary">放入当前聊天输入框</button><button data-action="new-session">新建写作会话并填入</button><button data-action="copy-prompt">复制指令</button></div></section>
+<footer><details><summary>拾章 · 使用说明</summary><p>这是 Lianghuan 持续维护的独立小说写作项目。项目源码、版本和更新记录见 <a href="https://github.com/lianghuan2191-hub/aicode-xiaoshuogonfan">拾章小说工坊 GitHub 仓库</a>。</p><p>写作流程、技能、界面和检查器按本项目需求组织实现。检查器只给本地编辑线索，不能证明文字作者、作品质量或任何检测结果；章节事实与创作取舍由作者确认。</p><p>正文由当前聊天使用的模型生成，效果取决于模型、设定与材料。</p></details></footer>
+</main>
+<script src="/__aicode/aicode.js"></script><script src="assets/core.js"></script><script src="assets/workshop.js"></script>
+</body>
+</html>

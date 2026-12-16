@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 1,
+  "id": "lianghuan2191-hub.novel-workshop",
+  "name": {"default": "Chapter Workshop", "zh-CN": "拾章小说工坊"},
+  "version": "1.2.1",
+  "publisher": "lianghuan2191-hub",
+  "repository": "https://github.com/lianghuan2191-hub/aicode-xiaoshuogonfan",
+  "description": {"default": "A fiction workshop for author-controlled story planning, chapter drafting, continuity, revision, and review.", "zh-CN": "拾章小说工坊：开书策划、章节执行卡、正文与续写、连续性记录、修订和本地文本审读。创作节奏与故事正史由作者决定。"},
+  "license": "MIT",
+  "icon": "book",
+  "engines": {"pluginApi": "^1.0.0"},
+  "runtime": {"type": "javascript", "entry": "dist/main.cjs"},
+  "configPage": "dist/pages/workshop.html",
+  "contributes": {
+    "skills": [{"id": "write", "file": "skills/write/SKILL.md"}, {"id": "revise", "file": "skills/revise/SKILL.md"}],
+    "agents": [{"id": "editor", "file": "agents/editor.md"}],
+    "tools": [
+      {"id": "audit", "title": "小说文本本地检查", "description": "本地检查小说套话、空情绪、假精确候选与作者选择的标点约束，返回行列号、短引和建议。仅作编辑线索，不判定 AI 作者身份，不输出 AI 率；不调用模型、不上传原稿、不改文件。", "inputSchema": "schemas/audit.json", "handler": "tools.audit"},
+      {"id": "compose", "title": "构建小说创作任务", "description": "按故事资料组装开书、章纲、章节执行卡、正文、续写、只读审读、定稿候选复盘、修订或诊断指令。正文须尊重作者确认的执行卡。只构建提示词，不生成正文、不调用模型、不写文件；需由当前聊天模型执行。", "inputSchema": "schemas/compose.json", "handler": "tools.compose"}
+    ],
+    "uiEntries": [
+      {"id": "workshop", "title": "拾章小说工坊", "slot": "drawer.footer", "page": "dist/pages/workshop.html", "icon": "book"},
+      {"id": "writing", "title": "写作与审读", "slot": "chat.header.menu", "page": "dist/pages/workshop.html", "icon": "book"},
+      {"id": "settings", "title": "拾章小说工坊", "slot": "settings.ai", "page": "dist/pages/workshop.html", "icon": "book"}
+    ],
+    "workspaceTools": [{"id": "workshop", "title": "写作工坊", "description": "管理作品资料、准备章节执行卡、创作与审读章节", "category": "创作", "icon": "book", "pageFile": "dist/pages/workshop.html"}]
+  }
+}
