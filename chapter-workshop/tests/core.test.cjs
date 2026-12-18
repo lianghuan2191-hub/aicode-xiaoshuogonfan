@@ -110,8 +110,10 @@ test('audit caps detailed findings and preserves total count', () => {
 });
 
 test('compose builds each supported writing mode without uploading or persisting', () => {
-  for (const mode of ['idea','outline','draft','continue','revise','diagnose']) {
-    const result = compose({mode,task:'根据给定材料工作',text:mode==='continue'||mode==='revise'||mode==='diagnose'?'前文':'',profile:{characters:'主角守诺'}});
+  for (const mode of ['idea','conceptPlan','outline','draft','continue','openingReview','review','chapterClose','revise','diagnose']) {
+    const needsSource=['continue','openingReview','review','chapterClose','revise','diagnose'].includes(mode);
+    const contract=['review','chapterClose'].includes(mode)?{chapter:'第 1 章',purpose:'完成检查',status:'approved'}:undefined;
+    const result = compose({mode,task:'根据给定材料工作',text:needsSource?'前文':'',chapterContract:contract,profile:{characters:'主角守诺'}});
     assert.equal(result.mode,mode);
     assert.match(result.prompt,/不虚构原文没有/);
     assert.match(result.note,/不调用模型/);
@@ -119,8 +121,8 @@ test('compose builds each supported writing mode without uploading or persisting
   }
 });
 
-test('compose requires source for continuation, revision and diagnosis', () => {
-  for (const mode of ['continue','revise','diagnose']) assert.throws(() => compose({mode,task:'做事'}), /需要原文/);
+test('compose requires source for continuation, revision and specialized review modes', () => {
+  for (const mode of ['continue','openingReview','review','chapterClose','revise','diagnose']) assert.throws(() => compose({mode,task:'做事',chapterContract:{chapter:'第 1 章',purpose:'检查',status:'approved'}}), /需要原文/);
   assert.throws(() => compose({mode:'draft',task:'写作',targetWords:99}), /100–10000/);
   assert.throws(() => compose({mode:'draft',task:'写作',profile:{quoteStyle:'invalid'}}), /quoteStyle/);
   assert.throws(() => compose({mode:'draft',task:'写作',chapterContract:{status:'approved'}}), /章节名/);
@@ -133,7 +135,10 @@ test('compose requires an approved complete chapter contract before prose', () =
   const result = compose({mode:'draft',task:'按执行卡写',chapterContract:{...base,status:'approved'}});
   assert.match(result.prompt,/委托人/);
   assert.equal(chapterContract({chapter:'第 1 章',purpose:'正文',status:'approved'}).status,'approved');
-  assert.throws(() => compose({mode:'chapterPlan',task:'',profile:{}}), /固定事件/);
+  assert.throws(() => compose({mode:'chapterPlan',task:'',profile:{}}), /故事简介或本章目标/);
+  assert.match(compose({mode:'conceptPlan',task:'真假千金在订婚宴发现身份错置。'}).prompt,/故事引擎/);
+  assert.match(compose({mode:'openingReview',task:'开篇检查',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'approved'}}).prompt,/300–500/);
+  assert.match(compose({mode:'chapterClose',task:'收口',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'approved'}}).prompt,/章节交付收口/);
 });
 
 test('compose creates evidence-based chapter reviews and candidate seals only', () => {

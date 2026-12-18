@@ -253,7 +253,7 @@
     'compose-write': () => {
       const mode = $('mode').value;
       if (mode === 'chapterPlan' && !$('task').value.trim()) $('task').value = '本章固定事件：' + ($('p-chapterFixedEvents').value.trim() || '待补充') + '\n本章目的：' + ($('p-chapterPurpose').value.trim() || '待补充') + '\n根据素材拟定执行卡并标出待作者决定事项。';
-      if (['review','seal'].includes(mode) && (!(stored.chapterLedger || []).some(item => item.chapter === $('p-chapter').value.trim() && item.status === 'approved'))) throw new Error('请先载入已确认的执行卡，再进行章节审读或复盘。');
+      if (['review','seal','chapterClose'].includes(mode) && (!(stored.chapterLedger || []).some(item => item.chapter === $('p-chapter').value.trim() && item.status === 'approved'))) throw new Error('请先载入已确认的执行卡，再进行章节审读或复盘。');
       const status = ['review','seal'].includes(mode) ? 'approved' : ($('p-chapterStatus').checked ? 'approved' : 'planned');
       const sourceText = mode === 'seal' ? $('seal-source').value : $('source-write').value;
       return showPrompt({mode,task:$('task').value,text:sourceText,targetWords:Number($('target').value),profile:readProfile(),chapterContract:{...contractFromForm(),status}});

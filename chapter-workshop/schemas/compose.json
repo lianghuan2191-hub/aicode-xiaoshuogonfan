@@ -2,7 +2,7 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "mode": {"type": "string", "enum": ["idea", "outline", "chapterPlan", "draft", "continue", "review", "seal", "revise", "diagnose"], "default": "draft"},
+    "mode": {"type": "string", "enum": ["idea", "conceptPlan", "outline", "chapterPlan", "openingReview", "draft", "continue", "review", "chapterClose", "seal", "revise", "diagnose"], "default": "draft"},
     "task": {"type": "string", "maxLength": 10000, "description": "本次写作目标或修订要求，与text至少提供一项"},
     "text": {"type": "string", "maxLength": 100000, "description": "前文或原稿；续写、修订、诊断模式必填"},
     "strength": {"type": "string", "enum": ["light", "medium", "deep"], "default": "light"},

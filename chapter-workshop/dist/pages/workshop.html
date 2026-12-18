@@ -18,7 +18,7 @@
 <div class="panel-heading"><div><div class="section-kicker">从这里开始</div><h2>准备下一章</h2><p class="muted">使用 AiCode 当前聊天模型，不需额外 API Key。生成指令后送入输入框，由你确认发送。</p></div></div>
 <div class="write-layout">
 <div class="write-main">
-<div class="grid"><label>创作阶段<select id="mode"><option value="idea">开书：故事核与前三章</option><option value="outline">章纲：目标、阻碍与后果</option><option value="chapterPlan">准备本章执行卡</option><option value="draft" selected>正文：完整章节</option><option value="continue">续写：接住前文断点</option><option value="review">审读本章</option><option value="seal">复盘：生成待确认状态变更</option></select></label><label>目标中文字符数<input id="target" type="number" min="100" max="10000" step="100" value="2000"></label></div>
+<div class="grid"><label>创作阶段<select id="mode"><option value="idea">开书：故事核与前三章</option><option value="conceptPlan">题材诊断：卖点与故事引擎</option><option value="outline">章纲：目标、阻碍与后果</option><option value="chapterPlan">准备本章执行卡</option><option value="openingReview">开篇成交检查</option><option value="draft" selected>正文：完整章节</option><option value="continue">续写：接住前文断点</option><option value="review">审读本章</option><option value="chapterClose">章节交付收口</option><option value="seal">复盘：生成待确认状态变更</option></select></label><label>目标中文字符数<input id="target" type="number" min="100" max="10000" step="100" value="2000"></label></div>
 <label>这次要写什么<textarea id="task" rows="4" maxlength="10000" placeholder="例如：写第一章。修钟表的女孩在旧表里听见明天的争吵，先从她接到一单修表生意写起。"></textarea></label>
 <label>前文 / 这章已有的素材<textarea id="source-write" rows="7" maxlength="100000" placeholder="续写时粘贴前文，尤其保留最后一个动作。"></textarea></label>
 <button data-action="compose-write" class="primary compose-button">生成创作指令 <span aria-hidden="true">→</span></button>

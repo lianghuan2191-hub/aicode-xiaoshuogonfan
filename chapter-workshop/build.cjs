@@ -12,11 +12,13 @@ for (const [source,dest] of [
   ['src/pages/workshop.js','dist/pages/assets/workshop.js']
 ]) fs.copyFileSync(path.join(root,source),path.join(root,dest));
 const manifest = JSON.parse(fs.readFileSync(path.join(root,'plugin.json'),'utf8'));
-const refs = [manifest.runtime.entry, manifest.configPage];
+const refs = [manifest.runtime.entry, manifest.configPage, manifest.icon];
 for (const list of Object.values(manifest.contributes)) {
   if (Array.isArray(list)) for (const item of list) refs.push(item.file || item.inputSchema || item.page || item.pageFile);
 }
 for (const file of refs.filter(Boolean)) {
-  if (!fs.existsSync(path.join(root,file))) throw new Error('清单引用文件缺失: ' + file);
+  const target = path.join(root,file);
+  if (!fs.existsSync(target)) throw new Error('清单引用文件缺失: ' + file);
+  if (file === manifest.icon && fs.statSync(target).size > 256 * 1024) throw new Error('插件图标超过 256 KiB: ' + file);
 }
 console.log('Build OK: runtime, shared core, page assets and manifest references.');
