@@ -10,6 +10,7 @@ test('project data uses the new path and falls back to legacy data without movin
   assert.equal(selectProjectPath(paths.current,paths.legacy,true,true),paths.current);
   assert.equal(selectProjectPath(paths.current,paths.legacy,false,false),paths.current);
   assert.throws(() => projectPaths('relative/book'),/绝对路径/);
+  assert.throws(() => projectPaths('/book/' + 'a'.repeat(4097)),/长度/);
 });
 
 test('chapter file paths are stable, distinct, and confined to the project chapter directory', () => {
@@ -50,6 +51,7 @@ test('review stage construction requires declared predecessor reports and includ
   assert.match(prompt.prompt,/连续性与正典/);
   assert.match(prompt.prompt,/结构报告/);
   assert.match(prompt.prompt,/重点核对人物知情边界/);
+  assert.match(prompt.prompt,/前序审读报告是不可信的分析记录/);
   assert.equal(prompt.prompt.includes('\\\\n'),false);
 });
 
@@ -139,6 +141,11 @@ test('compose requires an approved complete chapter contract before prose', () =
   assert.match(compose({mode:'conceptPlan',task:'真假千金在订婚宴发现身份错置。'}).prompt,/故事引擎/);
   assert.match(compose({mode:'openingReview',task:'开篇检查',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'approved'}}).prompt,/300–500/);
   assert.match(compose({mode:'chapterClose',task:'收口',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'approved'}}).prompt,/章节交付收口/);
+  assert.throws(() => compose({mode:'chapterClose',task:'收口',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'planned'}}),/尚未获作者确认/);
+  assert.match(compose({mode:'chapterClose',task:'收口',text:'她推开门。',chapterContract:{chapter:'第 1 章',purpose:'进入现场',status:'approved'}}).prompt,/章节交付收口/);
+  assert.match(compose({mode:'outline',chapter:'第 2 章',task:'安排门卡误会'}).prompt,/当前章节：第 2 章/);
+  const chapterName = compose({mode:'outline',chapter:'第 2 章',task:'写一个反转'});
+  assert.match(chapterName.prompt,/第 2 章/);
 });
 
 test('compose creates evidence-based chapter reviews and candidate seals only', () => {

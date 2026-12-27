@@ -8,7 +8,7 @@
     "strength": {"type": "string", "enum": ["light", "medium", "deep"], "default": "light"},
     "targetWords": {"type": "integer", "minimum": 100, "maximum": 10000, "default": 2000, "description": "正文目标中文字符数，不含空白"},
     "chapterContract": {"type": "object", "additionalProperties": false, "properties": {"chapter": {"type": "string", "maxLength": 100}, "purpose": {"type": "string", "maxLength": 2000}, "fixedEvents": {"type": "string", "maxLength": 4000}, "sceneBeats": {"type": "string", "maxLength": 8000}, "ending": {"type": "string", "maxLength": 2000}, "keep": {"type": "string", "maxLength": 4000}, "avoid": {"type": "string", "maxLength": 4000}, "status": {"type": "string", "enum": ["planned", "approved"]}}},
-    "chapter": {"type": "string", "maxLength": 100},
+    "chapter": {"type": "string", "maxLength": 100, "description": "目标章节名；未提供时从执行卡或 profile.chapter 读取"},
     "profile": {"type": "object", "additionalProperties": false, "properties": {
       "version": {"type": "integer", "const": 1},
       "title": {"type": "string", "maxLength": 20000},
@@ -22,7 +22,7 @@
       "knowledge": {"type": "string", "maxLength": 20000},
       "plotThreads": {"type": "string", "maxLength": 20000},
       "worldRules": {"type": "string", "maxLength": 20000},
-      "chapter": {"type": "string", "maxLength": 100},
+      "chapter": {"type": "string", "maxLength": 100, "description": "目标章节名"},
       "chapterPurpose": {"type": "string", "maxLength": 2000},
       "chapterFixedEvents": {"type": "string", "maxLength": 4000},
       "chapterBeats": {"type": "string", "maxLength": 8000},

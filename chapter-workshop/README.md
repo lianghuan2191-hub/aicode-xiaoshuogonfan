@@ -1,5 +1,7 @@
 # 拾章小说工坊
 
+当前本地版本：**1.4.0**。
+
 一个由 Lianghuan 维护的 AiCode 小说创作插件，帮助作者从故事构思走到逐章写作、审读与状态整理。章节安排和故事正史由作者决定，插件不宣称绕过或通过任何 AI 检测。
 
 ## 功能
@@ -17,15 +19,41 @@
 - 六域分步审读：按依赖顺序保存报告；章节正文变化后，旧审读自动视为过期。
 - 执行卡与复盘候选保存到工作区；引用匹配只确认短句存在，最终设定由作者检查、合并。
 
+## 1.4.0 全面审查与 UI 修复
+
+- 项目资料改为序列化写入，基于最新快照合并局部更新，并在写后回读校验。
+- 项目和章节 JSON/Markdown 写入限制统一为 UTF-8 500 KiB，避免写入成功后超出宿主单次读取上限。
+- 执行卡使用统一账本字段持久化；重载可从账本恢复，确认写入需明确二次确认。
+- 正文保存记录编辑版本，保存期间的新输入仍保留为未保存状态；章节切换和重新读取会检测未保存草稿。
+- 章节收口加入核心层确认状态校验；前序审读报告被标为不可信参考；补齐 runtime、UTF-8 上限、章节名和章节收口回归测试。
+- 构建校验增加生成页面资源和宿主脚本检查，页面按内容哈希避免陈旧缓存。
+- 新手导航弹窗挂载到 body，使用显式高度，避免宿主 WebView 压缩；手机端 92vw × 500px（360×645 下屏幕面积约 71%），桌面端 860px × 78vh。
+- 放大新手导航标题、步骤卡片、编号、按钮和说明文字，保留内部滚动。
+- 统一输入框与操作按钮行间距；页头新增当前工作区名称与路径标识。
+
+## 设计参考
+
+本工作台借鉴了以下开源项目的产品结构与交互思路，未复制其源代码：
+
+- [easy-writing](https://github.com/yilujian/easy-writing)（AGPL-3.0）：首页快捷入口、步骤式建书、侧栏分组和恢复提示。
+- [novelWriter](https://github.com/saga-soft/novelWriter)（GPL-3.0）：用项目树组织章节与故事资料。
+- [Manuskript](https://github.com/olivierkes/manuskript)（GPL-3.0）：大纲、人物和故事资料并置。
+
+以上项目均为 copyleft 许可；本插件仍按 MIT 发布，相关交互为本项目独立实现。
+
 ## 开发
 
+页面使用 React 18 + Vite + Tailwind CSS，业务规则仍在 `src/core.cjs`，页面通过 `window.NovelWorkshop` 使用同一份规则。
+
 ```sh
+npm install
 npm test
 npm run check
 npm run build
+npm run dev
 ```
 
-插件清单位于 `plugin.json`，构建产物位于 `dist/`。AiCode 开发者侧载目录使用 `~/.aicode/plugin-dev/lianghuan2191-hub.novel-workshop/`。
+`npm run build` 会先构建 React 页面，再复制运行时与共享 core 到 `dist/`。插件清单位于 `plugin.json`，构建产物位于 `dist/`。AiCode 开发者侧载目录使用 `~/.aicode/plugin-dev/lianghuan2191-hub.novel-workshop/`。
 
 用户当前工作区中新项目资料位于 `.chapter-workshop/project.json`。旧版 `.novel-humanize/project.json` 会继续被发现并原位更新，不自动移动或删除。
 
